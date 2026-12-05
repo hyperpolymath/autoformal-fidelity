@@ -24,12 +24,25 @@
 -- The count needs a finite source with decidable equality, and decidable
 -- equality on the later types; nothing else.  No standard library: the
 -- list type is Agda's builtin.
+--
+--   stages-add   for every source element s,
+--                grade s ≡ grade₁ s +g grade₂ s.
+--   keep₁→ …     grade fin 0 everywhere is the zero-loss case: grade₁
+--                is no Collapse of stage one, grade₂ no ReachCollapse,
+--                grade no Collapse of the whole (both directions each).
+--   graded-no-collapse-join / -split   E-5 recovered from stages-add.
+--
+-- What this proves: these grades ARE the counts and the counts add.  It
+-- does not prove that a whole-type audit adds (it does not:
+-- GradedExamples, whole-type-sum-false).
 module Fidelity.Graded where
 
 open import Agda.Builtin.List public using (List; []; _∷_)
 open import ResourceAlgebra.Prelude
-open import ResourceAlgebra.Instances.Loss using (Grade; fin; inf; _+g_)
+open import ResourceAlgebra.Instances.Loss using (Grade; fin; inf; _+g_; fin-injective)
 open import Fidelity.Crossing
+open import Fidelity.Pipeline using (_⨾_)
+open import Fidelity.Cut using (ReachCollapse)
 
 ----------------------------------------------------------------------
 -- Decisions and counting.
@@ -78,6 +91,10 @@ record Finite (A : Set) : Set where
   (trans (cong (a +_) (trans (sym (+-assoc b c d))
                       (trans (cong (_+ d) (+-comm b c)) (+-assoc c b d))))
          (sym (+-assoc a c (b + d))))
+
++-zero : ∀ m n → m + n ≡ 0 → (m ≡ 0) × (n ≡ 0)
++-zero zero    n e = refl , e
++-zero (suc m) n ()
 
 +-mono-≤ : ∀ {a b c d} → a ≤ b → c ≤ d → a + c ≤ b + d
 +-mono-≤ {b = b} {c = c} p q = ≤-trans (+-monoˡ-≤ c p) (+-monoʳ-≤ b q)
@@ -172,6 +189,80 @@ module Grades {S T U : Set} (FS : Finite S) (_≟T_ : DecEq T) (_≟U_ : DecEq U
   grade₁ s = fin (count (merged₁? s) elems)
   grade₂ s = fin (count (merged₂? s) elems)
   grade  s = fin (count (merged?  s) elems)
+
+  --------------------------------------------------------------------
+  -- G2.  Stage accounting, graded: for every source element, the whole
+  -- grade is the stage-one grade followed (+g) by the cut-relative
+  -- stage-two grade.
+
+  -- Pointwise: a whole-pipeline merge is a stage-one merge or a new
+  -- stage-two merge, and never both.
+  split-point : ∀ s s' → ind (merged? s s') ≡ ind (merged₁? s s') + ind (merged₂? s s')
+  split-point s s' =
+    ind-split (merged? s s') (merged₁? s s') (merged₂? s s')
+      to
+      (λ m → fst m , cong (fwd d) (snd m))
+      (λ m → (λ e → fst m (cong (fwd c) e)) , snd m)
+      (λ m₁ m₂ → fst m₂ (snd m₁))
+    where
+    to : Merged s s' → Merged₁ s s' ⊎ Merged₂ s s'
+    to m with fwd c s' ≟T fwd c s
+    ... | yes e₁ = inj₁ (fst m , e₁)
+    ... | no ne₁ = inj₂ (ne₁ , snd m)
+
+  stages-add : ∀ s → grade s ≡ grade₁ s +g grade₂ s
+  stages-add s =
+    cong fin (count-split (merged? s) (merged₁? s) (merged₂? s) (split-point s) elems)
+
+  --------------------------------------------------------------------
+  -- G2.  Grade fin 0 everywhere is the zero-loss case: no Collapse of
+  -- stage one, no ReachCollapse of stage two, no Collapse of the whole.
+
+  keep₁→ : (∀ s → grade₁ s ≡ fin 0) → ¬ Collapse c
+  keep₁→ k (s , s' , e , ne) =
+    counted FS (merged₁? s) s' ((λ p → ne (sym p)) , sym e) (fin-injective (k s))
+
+  →keep₁ : ¬ Collapse c → ∀ s → grade₁ s ≡ fin 0
+  →keep₁ nc s = cong fin (count-none (merged₁? s)
+    (λ s' m → nc (s , s' , sym (snd m) , (λ p → fst m (sym p)))) elems)
+
+  keep₂→ : (∀ s → grade₂ s ≡ fin 0) → ¬ ReachCollapse c d
+  keep₂→ k (s , s' , e , ne) =
+    counted FS (merged₂? s) s' ((λ p → ne (sym p)) , sym e) (fin-injective (k s))
+
+  →keep₂ : ¬ ReachCollapse c d → ∀ s → grade₂ s ≡ fin 0
+  →keep₂ nr s = cong fin (count-none (merged₂? s)
+    (λ s' m → nr (s , s' , sym (snd m) , (λ p → fst m (sym p)))) elems)
+
+  keep→ : (∀ s → grade s ≡ fin 0) → ¬ Collapse (c ⨾ d)
+  keep→ k (s , s' , e , ne) =
+    counted FS (merged? s) s' ((λ p → ne (sym p)) , sym e) (fin-injective (k s))
+
+  →keep : ¬ Collapse (c ⨾ d) → ∀ s → grade s ≡ fin 0
+  →keep n s = cong fin (count-none (merged? s)
+    (λ s' m → n (s , s' , sym (snd m) , (λ p → fst m (sym p)))) elems)
+
+  -- The whole keeps s exactly when both stages keep s.
+  keep-join : ∀ s → grade₁ s ≡ fin 0 → grade₂ s ≡ fin 0 → grade s ≡ fin 0
+  keep-join s k₁ k₂ = trans (stages-add s) (cong₂ _+g_ k₁ k₂)
+
+  keep-split : ∀ s → grade s ≡ fin 0 → (grade₁ s ≡ fin 0) × (grade₂ s ≡ fin 0)
+  keep-split s k = cong fin (fst z) , cong fin (snd z)
+    where
+    z = +-zero (count (merged₁? s) elems) (count (merged₂? s) elems)
+               (fin-injective (trans (sym (stages-add s)) k))
+
+  -- E-5 again, now as the fin 0 case of the graded theorem: the graded
+  -- case extends the zero-loss case (Cut.agda: no-collapse-join,
+  -- no-collapse-split).
+  graded-no-collapse-join : ¬ Collapse c → ¬ ReachCollapse c d → ¬ Collapse (c ⨾ d)
+  graded-no-collapse-join nc nr =
+    keep→ (λ s → keep-join s (→keep₁ nc s) (→keep₂ nr s))
+
+  graded-no-collapse-split : ¬ Collapse (c ⨾ d) → (¬ Collapse c) × (¬ ReachCollapse c d)
+  graded-no-collapse-split n =
+    keep₁→ (λ s → fst (keep-split s (→keep n s))) ,
+    keep₂→ (λ s → snd (keep-split s (→keep n s)))
 
 ----------------------------------------------------------------------
 -- The whole-type reading of stage two, for contrast: count every other

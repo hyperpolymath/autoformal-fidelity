@@ -218,3 +218,18 @@ module NonUniform where
 
   profile-d : (grade₁ d ≡ fin 0) × (grade₂ d ≡ fin 0) × (grade d ≡ fin 0)
   profile-d = refl , refl , refl
+
+----------------------------------------------------------------------
+-- G2.  The whole-type sum claim is false, not merely unproven: per-stage
+-- audits that read stage two on all of its source do not add up to the
+-- whole.  Refuted by the cancelling pipeline of E-4.  The proof attempt
+-- is kept as an expected rejection (tests/reject/WholeTypeStagesAdd).
+whole-type-sum-false :
+  (∀ {S T U : Set} (FS : Finite S) (FT : Finite T) (_≟U_ : DecEq U)
+       (c : Crossing S T) (d : Crossing T U) (s : S)
+     → Grades.grade  FS (Finite._≟_ FT) _≟U_ c d s
+     ≡ Grades.grade₁ FS (Finite._≟_ FT) _≟U_ c d s +g WholeType.gradeT₂ FT _≟U_ c d s)
+  → ⊥
+whole-type-sum-false claim =
+  Cancelling.whole-type-misses
+    (claim Cancelling.F⊤ Injective.F₂ Cancelling._≟⊤_ blindspot forgetful tt)
