@@ -39,7 +39,7 @@ the receipt above.
 == Census
 
 Counts of the rows in this file, by §5 status token. Each row is counted
-once. The denominator is the number of rows listed here: 50. It is not an
+once. The denominator is the number of rows listed here: 51. It is not an
 estimate of the work a complete treatment would need, and no ratio is
 drawn from it.
 
@@ -49,9 +49,9 @@ drawn from it.
 
 | Ladder rungs A-1..E-11 (Agda theorems) | 33 | 0 | 0 | 33
 | Expected rejections (`tests/reject/`) | 0 | 7 | 0 | 7
-| Open rungs named in `PROOF-LADDERS.adoc` | 0 | 0 | 3 | 3
+| Open rungs named in `PROOF-LADDERS.adoc` | 0 | 0 | 4 | 4
 | Requirements in `PROOF-NEEDS.adoc` with no file in this repository | 0 | 0 | 7 | 7
-| *Total* | *33* | *7* | *10* | *50*
+| *Total* | *33* | *7* | *11* | *51*
 |===
 
 The five pre-registered statements are tabulated separately below. They
@@ -113,7 +113,7 @@ receipt.
 | E-7 | Under the cut-relative reading of E-5 and E-6 the E-4 pipeline has no defect at either stage; the cut-relative audit does not imply the whole-type audit of either stage (both general converses refuted). | PROVEN | `Cut.agda` | `e4-no-reach-collapse`, `e4-covered-up-to`, `e4-reach-misses-whole-type-collapse`, `e4-up-to-misses-whole-type-addition`, `reach-converse-false`, `up-to-converse-false` | ungraded
 | E-8 | Graded stage accounting, loss direction: for a finite source with decidable equality, at every source element the whole pipeline's count of merged elements is stage one's count plus stage two's cut-relative count, as `Loss` grades (`+g`). | PROVEN | `Graded.agda` | module `Grades`: `stages-add` (with `split-point`) | ungraded
 | E-9 | The grade `fin 0` is the zero-loss case: each grade is `fin 0` everywhere exactly when the matching defect of E-5 is absent (stage one: `Collapse`; stage two: `ReachCollapse`; whole: `Collapse` of the composite). E-5 follows again from E-8. | PROVEN | `Graded.agda` | module `Grades`: `keep₁→`, `→keep₁`, `keep₂→`, `→keep₂`, `keep→`, `→keep`, `keep-join`, `keep-split`, `graded-no-collapse-join`, `graded-no-collapse-split` | ungraded
-| E-10 | Computed instances (falsification first): the fibre-count example of former open rung 1, an injective pipeline, the E-4 pipeline and a non-uniform pipeline all satisfy E-8. Reading stage two on all of its source (whole-type) breaks the sum; the general whole-type sum claim is refuted. | PROVEN | `GradedExamples.agda` | `Ladder.adds`, `Ladder.whole-type-misses`, `Injective.all-keep`, `Cancelling.all-keep`, `Cancelling.whole-type-charges`, `Cancelling.whole-type-misses`, `NonUniform.profile-a` to `profile-d`, `whole-type-sum-false` | ungraded
+| E-10 | Computed instances (falsification first): the fibre-count example of open rung 1 as first stated, an injective pipeline, the E-4 pipeline and a non-uniform pipeline all satisfy E-8. Reading stage two on all of its source (whole-type) breaks the sum; the general whole-type sum claim is refuted. | PROVEN | `GradedExamples.agda` | `Ladder.adds`, `Ladder.whole-type-misses`, `Injective.all-keep`, `Cancelling.all-keep`, `Cancelling.whole-type-charges`, `Cancelling.whole-type-misses`, `NonUniform.profile-a` to `profile-d`, `whole-type-sum-false` | ungraded
 | E-11 | Statement 2 as an instance of `kcut-loss` with R = `Loss`: one choice-free global type per source element over three standpoints (source, intermediate, target), carrying the E-8 grades. At every standpoint and every cut the global accounting restricted to the standpoint equals its local reading up to the projected cut; the whole count is the intermediate standpoint's local reading, and its reading after stage one is stage one's count. | PROVEN | `KCutLink.agda` | `choice-free-consistent`; module `Link`: `statement-2`, `global-is-whole`, `intermediate-is-whole`, `intermediate-after-one`, `source-reads-stage-one`, `target-reads-stage-two`, `whole-is-local`, `stage-one-is-local` | ungraded
 |===
 
@@ -158,17 +158,18 @@ artefact, and they are not counted as witnesses or graded (§8.5.4).
 
 == Open rungs
 
-Stated in `PROOF-LADDERS.adoc`, not proved. Token `OPEN` (§5). The former
-open rung 1, statement 2 in the `Loss` grade, is now rungs E-8 to E-11;
-the numbers below follow `PROOF-LADDERS.adoc`.
+Stated in `PROOF-LADDERS.adoc`, not proved. Token `OPEN` (§5). Open rung 1
+is narrowed: its loss direction, for the cut-relative count, is now rungs
+E-8 to E-11, and what remains of statement 2 stays here.
 
 [cols="1,5,1", options="header"]
 |===
 | # | Statement | Token
 
-| 1 | Ladders A to E up to a source-side equivalence (setoids), so that paraphrase is not counted as a collapse. | OPEN
-| 2 | Omission and split for partial and many-valued translators: no theorem yet connects the definitions in `Interface.agda` to standpoints. | OPEN
-| 3 | Pre-registered statements 3 and 4 in the sibling families' own types (`Warrant`, `Dependent`). | OPEN
+| 1 | Pre-registered statement 2, the remainder: graded additions (the coverage direction of E-6), global types with choices, and the `forget` grade, which counts never reach. | OPEN
+| 2 | Ladders A to E up to a source-side equivalence (setoids), so that paraphrase is not counted as a collapse. | OPEN
+| 3 | Omission and split for partial and many-valued translators: no theorem yet connects the definitions in `Interface.agda` to standpoints. | OPEN
+| 4 | Pre-registered statements 3 and 4 in the sibling families' own types (`Warrant`, `Dependent`). | OPEN
 |===
 
 == Pre-registered statements
@@ -181,7 +182,7 @@ F-4 claims delivered at the time of registration are rungs A-1 to A-4.
 | # | Statement | Token | State
 
 | 1 | Additions need the target standpoint. | PROVEN | Rungs A-5 and A-6. The stated falsifier ("an addition visible from the source standpoint") cannot occur under the definition used, so A-6 carries the content.
-| 2 | Stage accounting is K-CUT-LOSS. | PROVEN for the cut-relative count in the loss direction, OPEN for additions | E-11 proves the statement's equation as an instance of `kcut-loss` with R = `Loss`, and E-8 that the stage grades are the cut-relative counts and add to the whole. The stage grade is the owner's ruling of 2026-12-04: per source element, the number of new elements the stage merges with it, read after the earlier stage. Under that grade no per-stage audit disagrees with the global accounting. The falsifier IS met by the whole-type reading of a stage (E-10, `whole-type-sum-false`; E-4 is the instance), so the statement holds only with the stage read relative to the cut. Not covered: graded additions (coverage), `forget` (never produced for total crossings on finite sources), sources without decidable equality, and global types with choices.
+| 2 | Stage accounting is K-CUT-LOSS. | OPEN | Kept OPEN by owner ruling of 2026-12-05, with this progress noted. The loss direction is proven for the cut-relative count, rungs E-8 to E-11: E-11 proves the statement's equation as an instance of `kcut-loss` with R = `Loss`, and E-8 that the stage grades are the cut-relative counts and add to the whole. The stage grade is the owner's ruling of 2026-12-04: per source element, the number of new elements the stage merges with it, read after the earlier stage. Under that grade no per-stage audit disagrees with the global accounting. The falsifier IS met by the whole-type reading of a stage (E-10, `whole-type-sum-false`; E-4 is the instance), so the statement holds only with the stage read relative to the cut. Not covered: graded additions (coverage), `forget` (never produced for total crossings on finite sources), sources without decidable equality, and global types with choices; these are open rung 1.
 | 3 | Verdicts are warrants, not knowledge. | OPEN | The `Warrant` type is not used. C-1 and C-3 supply its mathematics only. The falsifier was reworded by owner ruling of 2026-11-27 to "collapses or adds"; the original wording, "admits an unfaithful crossing", is met by C-1 if "unfaithful" means "means something else".
 | 4 | Provenance by dependence. | OPEN | Not attempted.
 | 5 | Multiple provers. | PROVEN for the partition claim, OPEN for independence | A-7 proves that provers that each pass the round trip agree on the partition, and that this agreement follows from the round trip alone. Independence of the provers is not formalised.
@@ -228,5 +229,6 @@ just test
 | 2026-11-14 | Replaced the template placeholder with the Agda theorems that CI verifies (DOM-1..5). Removed the ABI/Typing "Done" placeholders and the nonexistent proof recipes. Totals now match the rows. | Claude Code session
 | 2026-11-27 | Rewritten for commit `61cc17e`: one row for each of the 26 rungs of `PROOF-LADDERS.adoc` (the former DOM-1..5 are A-1..A-4 in `Crossing.agda`), the four expected rejections, the open rungs, the pre-registered statements, a receipt, a census with its denominator, and the Proof Witness Grade position. Percentage removed. | Claude Code session
 | 2026-11-27 | Canonical flags: `--cubical-compatible` added to the gate (`scripts/check-agda.sh`, `autoformal-fidelity.agda-lib`, all 14 `.agda` pragmas); resource-algebra pin moved to `e0a91ad`, which carries the flag. Added rows for rungs E-5 to E-7 (`Cut.agda`) and the two new expected rejections. Census 46 rows (29 PROVEN, 6 TESTED, 11 OPEN). All theorems stay `ungraded`; statement 2 stays OPEN. | Claude Code session
-| 2026-12-05 | Run AF-F rung F2 (pull request #26): rows for rungs E-8 to E-11 (`Graded.agda`, `GradedExamples.agda`, `KCutLink.agda`) and the expected rejection `WholeTypeStagesAdd`; choreographic-types pinned as a second sibling; receipt moved to CI run 47494090477 on `a029393`; former open rung 1 closed and the others renumbered. Census 50 rows (33 PROVEN, 7 TESTED, 10 OPEN). Statement 2 PROVEN for the cut-relative count in the loss direction, OPEN for additions. All theorems stay `ungraded`. | Claude Code session
+| 2026-12-05 | Run AF-F rung F2 (pull request #26): rows for rungs E-8 to E-11 (`Graded.agda`, `GradedExamples.agda`, `KCutLink.agda`) and the expected rejection `WholeTypeStagesAdd`; choreographic-types pinned as a second sibling; receipt moved to CI run 47494090477 on `a029393`; former open rung 1 closed and the others renumbered. Census 50 rows (33 PROVEN, 7 TESTED, 10 OPEN). Statement 2 recorded as PROVEN for the cut-relative count in the loss direction, OPEN for additions; the owner did not confirm that token (next row). All theorems stay `ungraded`. | Claude Code session
+| 2026-12-05 | Owner rulings of 2026-12-05: statement 2 stays OPEN, with the loss-direction progress (E-8 to E-11) noted in its State; open rung 1 re-opened, narrowed to the remainder of statement 2 (graded additions, choices, `forget`), and the other open rungs renumbered back. Census 51 rows (33 PROVEN, 7 TESTED, 11 OPEN). Rungs E-8 to E-11 keep their tokens. | Claude Code session
 |===
