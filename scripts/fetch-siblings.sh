@@ -12,13 +12,14 @@ mkdir -p _build/dependencies
 
 # fetch_pinned <repository> <commit>
 fetch_pinned() {
-  local dir="_build/dependencies/$1"
-  if [ ! -d "$dir" ]; then
-    git clone --quiet "https://github.com/hyperpolymath/$1.git" "$dir"
+  local repo="$1" commit="$2"
+  local dir="_build/dependencies/$repo"
+  if [[ ! -d "$dir" ]]; then
+    git clone --quiet "https://github.com/hyperpolymath/$repo.git" "$dir"
   fi
   git -C "$dir" fetch --quiet origin
-  git -C "$dir" checkout --quiet "$2"
-  echo "$1 at $(git -C "$dir" rev-parse --short HEAD)"
+  git -C "$dir" checkout --quiet "$commit"
+  echo "$repo at $(git -C "$dir" rev-parse --short HEAD)"
 }
 
 fetch_pinned resource-algebra    "$RESOURCE_ALGEBRA_COMMIT"
