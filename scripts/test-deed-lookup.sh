@@ -11,22 +11,22 @@ tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 # The step text from "DEED=" to the end of the deed fetch.
 awk '/DEED="\$RUNNER_TEMP\/repo.deed"/{on=1} on{print} /^          fi$/ && on && ++c==3{exit}' "$wf" \
   | sed 's/^          //' > "$tmp/lookup.sh"
-[ -s "$tmp/lookup.sh" ] || { echo "FAIL: lookup text not found in $wf"; exit 1; }
+[[ -s "$tmp/lookup.sh" ]] || { echo "FAIL: lookup text not found in $wf"; exit 1; }
 mkdir "$tmp/bin"
-cat > "$tmp/bin/gh" <<'STUB'
+cat > "$tmp/bin/gh" <<'SHIM'
 #!/usr/bin/env bash
 # list call: print the stub root listing through the real --jq filter; fetch call: print a deed
 case "$*" in
-  *"contents?ref="*) jq -r "$STUB_JQ" < "$STUB_ROOT" ;;
+  *"contents?ref="*) jq -r "$SHIM_JQ" < "$SHIM_ROOT" ;;
   *) echo "(deed)" ;;
 esac
-STUB
+SHIM
 chmod +x "$tmp/bin/gh"
 command -v jq >/dev/null || { echo "FAIL: jq needed"; exit 1; }
 run() { # $1=root json; prints DEED_NAME line or fails
   printf '%s' "$1" > "$tmp/root.json"
-  STUB_ROOT="$tmp/root.json" RUNNER_TEMP="$tmp" REPO="hyperpolymath/Autoformal-Fidelity" HEAD_SHA=0123456789abcdef \
-  STUB_JQ='.[] | select(.type == "file") | .name | select(endswith("_chora.deed"))' \
+  SHIM_ROOT="$tmp/root.json" RUNNER_TEMP="$tmp" REPO="hyperpolymath/Autoformal-Fidelity" HEAD_SHA=0123456789abcdef \
+  SHIM_JQ='.[] | select(.type == "file") | .name | select(endswith("_chora.deed"))' \
   PATH="$tmp/bin:$PATH" bash -c "set -euo pipefail; $(cat "$tmp/lookup.sh"); echo \"DEED_NAME=\$DEED_NAME\""
 }
 fail=0
