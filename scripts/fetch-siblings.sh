@@ -1,14 +1,25 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MPL-2.0
-# Fetch the compared sibling at a pinned commit (pattern: residual-evidence-types).
-# FILL IN the commit once hyperpolymath/resource-algebra is pushed.
+# Fetch the sibling repositories at pinned commits (pattern: residual-evidence-types).
+#   resource-algebra    the Prelude and the Loss grade
+#   choreographic-types K-CUT-LOSS (Choreographic.KCut), for Fidelity.KCutLink
+# Both are checked here against the one resource-algebra commit pinned below.
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 RESOURCE_ALGEBRA_COMMIT="${RESOURCE_ALGEBRA_COMMIT:-e0a91ad4095b2eb6263a3bb7923df010452fd2f1}"
+CHOREOGRAPHIC_TYPES_COMMIT="${CHOREOGRAPHIC_TYPES_COMMIT:-5a391ccfa6ae3b613fa75f43986ea606ecdcfa61}"
 mkdir -p _build/dependencies
-if [ ! -d _build/dependencies/resource-algebra ]; then
-  git clone --quiet https://github.com/hyperpolymath/resource-algebra.git _build/dependencies/resource-algebra
-fi
-git -C _build/dependencies/resource-algebra fetch --quiet origin
-git -C _build/dependencies/resource-algebra checkout --quiet "$RESOURCE_ALGEBRA_COMMIT"
-echo "resource-algebra at $(git -C _build/dependencies/resource-algebra rev-parse --short HEAD)"
+
+# fetch_pinned <repository> <commit>
+fetch_pinned() {
+  local dir="_build/dependencies/$1"
+  if [ ! -d "$dir" ]; then
+    git clone --quiet "https://github.com/hyperpolymath/$1.git" "$dir"
+  fi
+  git -C "$dir" fetch --quiet origin
+  git -C "$dir" checkout --quiet "$2"
+  echo "$1 at $(git -C "$dir" rev-parse --short HEAD)"
+}
+
+fetch_pinned resource-algebra    "$RESOURCE_ALGEBRA_COMMIT"
+fetch_pinned choreographic-types "$CHOREOGRAPHIC_TYPES_COMMIT"
