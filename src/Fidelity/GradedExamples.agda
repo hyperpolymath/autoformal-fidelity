@@ -6,7 +6,7 @@
 -- Ladder E, the graded case: the falsification tests, computed by refl.
 -- Every grade below is evaluated by Agda, not asserted.
 --
---   G0-1  the fibre-count example of PROOF-LADDERS (open rung 1):
+--   G0-1  the fibre-count example of PROOF-LADDERS (former open rung 1):
 --         stage one sends a, b to x and c to y; stage two sends x, y to u.
 --         a: 1 then 1, whole 2.  c: 0 then 2, whole 2.  The stages add.
 --         The whole-type reading of stage two does not: at c it is 1, and

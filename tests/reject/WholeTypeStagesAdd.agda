@@ -15,6 +15,6 @@ open WholeType FT _≟U_ one two
 -- Must fail: stage two read on all of its source (whole-type) does not
 -- add to stage one to give the whole.  In the fibre-count example the
 -- element c has whole grade fin 2, stage-one grade fin 0 and whole-type
--- stage-two grade fin 1 (GradedExamples, G0-1; PROOF-LADDERS open rung 1).
+-- stage-two grade fin 1 (GradedExamples, G0-1; PROOF-LADDERS E-10).
 invalid : grade c ≡ grade₁ c +g gradeT₂ c
 invalid = refl
