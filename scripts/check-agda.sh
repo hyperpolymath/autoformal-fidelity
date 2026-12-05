@@ -7,8 +7,10 @@ export LC_ALL="${LC_ALL:-C.UTF-8}"
 prover="${AGDA:-agda}"
 "$prover" --version
 ra="${RESOURCE_ALGEBRA_SRC:-_build/dependencies/resource-algebra/src}"
-test -d "$ra" || { echo "ERROR: resource-algebra sources not found at $ra" >&2; exit 1; }
-flags=(--safe --without-K --cubical-compatible --no-libraries --ignore-interfaces --double-check -i src -i "$ra")
+[[ -d "$ra" ]] || { echo "ERROR: resource-algebra sources not found at $ra" >&2; exit 1; }
+ct="${CHOREOGRAPHIC_TYPES_SRC:-_build/dependencies/choreographic-types/src}"
+[[ -d "$ct" ]] || { echo "ERROR: choreographic-types sources not found at $ct" >&2; exit 1; }
+flags=(--safe --without-K --cubical-compatible --no-libraries --ignore-interfaces --double-check -i src -i "$ra" -i "$ct")
 "$prover" "${flags[@]}" src/Fidelity/All.agda
 mkdir -p _build/check-logs
 shopt -s nullglob

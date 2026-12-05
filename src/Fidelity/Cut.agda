@@ -21,7 +21,7 @@
 --        audit of either stage (both converses refuted).
 --
 -- Only the zero-loss case.  Grading a stage in resource-algebra's Loss
--- instance is not defined here (PROOF-LADDERS.adoc, open rung 1).
+-- instance is in Graded.agda (E-8 to E-10) and KCutLink.agda (E-11).
 module Fidelity.Cut where
 
 open import ResourceAlgebra.Prelude
