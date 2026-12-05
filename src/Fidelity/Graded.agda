@@ -68,6 +68,77 @@ record Finite (A : Set) : Set where
     once  : ∀ a → count (λ x → x ≟ a) elems ≡ 1
 
 ----------------------------------------------------------------------
+-- Counting lemmas.
+⊥-elim : {A : Set} → ⊥ → A
+⊥-elim ()
+
++-interchange : ∀ a b c d → (a + b) + (c + d) ≡ (a + c) + (b + d)
++-interchange a b c d =
+  trans (+-assoc a b (c + d))
+  (trans (cong (a +_) (trans (sym (+-assoc b c d))
+                      (trans (cong (_+ d) (+-comm b c)) (+-assoc c b d))))
+         (sym (+-assoc a c (b + d))))
+
++-mono-≤ : ∀ {a b c d} → a ≤ b → c ≤ d → a + c ≤ b + d
++-mono-≤ {b = b} {c = c} p q = ≤-trans (+-monoˡ-≤ c p) (+-monoʳ-≤ b q)
+
+-- When P is exactly Q or R, and never both, the indicators add.
+ind-split : {P Q R : Set} (p : Dec P) (q : Dec Q) (r : Dec R)
+          → (P → Q ⊎ R) → (Q → P) → (R → P) → (Q → ¬ R)
+          → ind p ≡ ind q + ind r
+ind-split (yes _)  (yes x)  (yes y)  _   _  _  qr = ⊥-elim (qr x y)
+ind-split (yes _)  (yes _)  (no _)   _   _  _  _  = refl
+ind-split (yes _)  (no _)   (yes _)  _   _  _  _  = refl
+ind-split (yes w)  (no nq)  (no nr)  pqr _  _  _  with pqr w
+... | inj₁ x = ⊥-elim (nq x)
+... | inj₂ y = ⊥-elim (nr y)
+ind-split (no np)  (yes x)  _        _   qp _  _  = ⊥-elim (np (qp x))
+ind-split (no np)  (no _)   (yes y)  _   _  rp _  = ⊥-elim (np (rp y))
+ind-split (no _)   (no _)   (no _)   _   _  _  _  = refl
+
+-- Pointwise addition of indicators is addition of counts.
+count-split : {A : Set} {P Q R : A → Set}
+              (p : ∀ a → Dec (P a)) (q : ∀ a → Dec (Q a)) (r : ∀ a → Dec (R a))
+            → (∀ a → ind (p a) ≡ ind (q a) + ind (r a))
+            → ∀ xs → count p xs ≡ count q xs + count r xs
+count-split p q r h []       = refl
+count-split p q r h (x ∷ xs) =
+  trans (cong₂ _+_ (h x) (count-split p q r h xs))
+        (+-interchange (ind (q x)) (ind (r x)) (count q xs) (count r xs))
+
+-- Nothing satisfies P: the count is zero.
+count-none : {A : Set} {P : A → Set} (p : ∀ a → Dec (P a))
+           → (∀ a → ¬ P a) → ∀ xs → count p xs ≡ 0
+count-none p h []       = refl
+count-none p h (x ∷ xs) with p x
+... | yes px = ⊥-elim (h x px)
+... | no _   = count-none p h xs
+
+ind-mono : {P Q : Set} (q : Dec Q) (p : Dec P) → (Q → P) → ind q ≤ ind p
+ind-mono (yes _) (yes _) _ = ≤-refl 1
+ind-mono (yes x) (no np) f = ⊥-elim (np (f x))
+ind-mono (no _)  _       _ = z≤n
+
+-- A weaker predicate never counts more.
+count-mono : {A : Set} {P Q : A → Set}
+             (q : ∀ a → Dec (Q a)) (p : ∀ a → Dec (P a))
+           → (∀ a → Q a → P a) → ∀ xs → count q xs ≤ count p xs
+count-mono q p f []       = z≤n
+count-mono q p f (x ∷ xs) = +-mono-≤ (ind-mono (q x) (p x) (f x)) (count-mono q p f xs)
+
+-- Over a finite type, an element that satisfies P is counted: a zero
+-- count means nothing satisfies P.
+module _ {A : Set} (F : Finite A) where
+  open Finite F
+
+  counted : {P : A → Set} (p : ∀ a → Dec (P a)) (a : A) → P a → count p elems ≢ 0
+  counted {P} p a pa e = _≤_.unle (subst (1 ≤_) e one≤)
+    where
+    one≤ : 1 ≤ count p elems
+    one≤ = subst (_≤ count p elems) (once a)
+                 (count-mono (λ x → x ≟ a) p (λ x eq → subst P (sym eq) pa) elems)
+
+----------------------------------------------------------------------
 -- The grades of a two-stage pipeline, per source element.
 module Grades {S T U : Set} (FS : Finite S) (_≟T_ : DecEq T) (_≟U_ : DecEq U)
               (c : Crossing S T) (d : Crossing T U) where
