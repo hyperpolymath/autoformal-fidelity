@@ -11,3 +11,4 @@ import Fidelity.Cut
 import Fidelity.Graded
 import Fidelity.GradedExamples
 import Fidelity.KCutLink
+import Fidelity.GradedAdditions

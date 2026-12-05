@@ -10,7 +10,11 @@ Status of branch `claude/af-f-f2-graded` (pull request #26, run AF-F rung F2,
 2026-12-05) on base `54df277` of `main`. The graded case of pre-registered
 statement 2 is added by that pull request: modules `Graded.agda`,
 `GradedExamples.agda` and `KCutLink.agda`, one expected rejection, and a
-second pinned sibling, choreographic-types. The statements behind the rungs are in
+second pinned sibling, choreographic-types. Branch
+`claude/af-b-f2b-additions` (run AF-B rung F2b, 2026-12-05), stacked on
+`0b6413c` of that branch, adds the additions direction: module
+`GradedAdditions.agda` (rungs E-12 to E-15) and one expected rejection.
+The statements behind the rungs are in
 `docs/theory/mathematics/PROOF-LADDERS.adoc`; this file records their
 status and receipts. Where the two disagree, re-check against the Agda
 source.
@@ -21,7 +25,7 @@ source.
 |===
 | Field | Value
 
-| Commit | `a029393` (head of package G3 on `claude/af-f-f2-graded`, base `54df277` on `main`). The theorems named in this file are at that commit. The next commit (package G4) changes comment lines in three `.agda` files and no definitions; the check on the final head of the pull request decides.
+| Commit | `a029393` (head of package G3 on `claude/af-f-f2-graded`, base `54df277` on `main`). The theorems named in this file are at that commit. The next commit (package G4) changes comment lines in three `.agda` files and no definitions; the check on the final head of the pull request decides. Rows E-12 to E-15 and the rejection `WholeTypeAdditionsAdd` are not covered by this receipt: their receipt is the same check on the head of the stacked pull request of rung F2b, which had not run when these rows were written.
 | CI check | `Core proofs and expected rejections` (workflow `Agda proofs`, `.github/workflows/proofs.yml`): conclusion `success` on `a029393`, run https://github.com/hyperpolymath/Autoformal-Fidelity/actions/runs/47494090477/job/145593149023. The same check passed on `dacfa88` (package G2), before `KCutLink.agda` existed.
 | Command | `bash scripts/fetch-siblings.sh && bash scripts/check-agda.sh`
 | Agda | 2.6.4.3, pinned: `agda-bin=2.6.4.3-1+b2` in container `debian:trixie-slim` (workflow step fails unless `agda --version` is `Agda version 2.6.4.3`). The container image is named by tag, not by digest.
@@ -39,7 +43,7 @@ the receipt above.
 == Census
 
 Counts of the rows in this file, by §5 status token. Each row is counted
-once. The denominator is the number of rows listed here: 51. It is not an
+once. The denominator is the number of rows listed here: 56. It is not an
 estimate of the work a complete treatment would need, and no ratio is
 drawn from it.
 
@@ -47,11 +51,11 @@ drawn from it.
 |===
 | Group | PROVEN | TESTED | OPEN | Rows
 
-| Ladder rungs A-1..E-11 (Agda theorems) | 33 | 0 | 0 | 33
-| Expected rejections (`tests/reject/`) | 0 | 7 | 0 | 7
+| Ladder rungs A-1..E-15 (Agda theorems) | 37 | 0 | 0 | 37
+| Expected rejections (`tests/reject/`) | 0 | 8 | 0 | 8
 | Open rungs named in `PROOF-LADDERS.adoc` | 0 | 0 | 4 | 4
 | Requirements in `PROOF-NEEDS.adoc` with no file in this repository | 0 | 0 | 7 | 7
-| *Total* | *33* | *7* | *11* | *51*
+| *Total* | *37* | *8* | *11* | *56*
 |===
 
 The five pre-registered statements are tabulated separately below. They
@@ -76,7 +80,12 @@ Each theorem name was found in its module with a type signature, and the
 whole development was also re-run on 2026-12-05 with a local Agda 2.6.3
 (`All.agda` accepted, all seven rejections refused at their own
 declaration). That local run is not the pinned version and is not a
-receipt.
+receipt. On branch `claude/af-b-f2b-additions`, `All.agda` imports an
+eleventh module, `GradedAdditions.agda`, for rows E-12 to E-15; the gate
+was run there on 2026-12-05 with the same local Agda 2.6.3
+(`bash scripts/fetch-siblings.sh && bash scripts/check-agda.sh`: exit 0,
+`All.agda` accepted, all eight rejections refused at their own
+declaration). That run is not a receipt either.
 
 [cols="1,5,1,2,4,1", options="header"]
 |===
@@ -115,6 +124,10 @@ receipt.
 | E-9 | The grade `fin 0` is the zero-loss case: each grade is `fin 0` everywhere exactly when the matching defect of E-5 is absent (stage one: `Collapse`; stage two: `ReachCollapse`; whole: `Collapse` of the composite). E-5 follows again from E-8. | PROVEN | `Graded.agda` | module `Grades`: `keep₁→`, `→keep₁`, `keep₂→`, `→keep₂`, `keep→`, `→keep`, `keep-join`, `keep-split`, `graded-no-collapse-join`, `graded-no-collapse-split` | ungraded
 | E-10 | Computed instances (falsification first): the fibre-count example of open rung 1 as first stated, an injective pipeline, the E-4 pipeline and a non-uniform pipeline all satisfy E-8. Reading stage two on all of its source (whole-type) breaks the sum; the general whole-type sum claim is refuted. | PROVEN | `GradedExamples.agda` | `Ladder.adds`, `Ladder.whole-type-misses`, `Injective.all-keep`, `Cancelling.all-keep`, `Cancelling.whole-type-charges`, `Cancelling.whole-type-misses`, `NonUniform.profile-a` to `profile-d`, `whole-type-sum-false` | ungraded
 | E-11 | Statement 2 as an instance of `kcut-loss` with R = `Loss`: one choice-free global type per source element over three standpoints (source, intermediate, target), carrying the E-8 grades. At every standpoint and every cut the global accounting restricted to the standpoint equals its local reading up to the projected cut; the whole count is the intermediate standpoint's local reading, and its reading after stage one is stage one's count. | PROVEN | `KCutLink.agda` | `choice-free-consistent`; module `Link`: `statement-2`, `global-is-whole`, `intermediate-is-whole`, `intermediate-after-one`, `source-reads-stage-one`, `target-reads-stage-two`, `whole-is-local`, `stage-one-is-local` | ungraded
+| E-12 | Graded stage accounting, additions direction (rung F2b): for finite source, intermediate and target types, at every target element the whole pipeline's addition grade is stage one's cut-relative addition grade plus stage two's, as `Loss` grades (`+g`); the same holds for the totals over the target. | PROVEN | `GradedAdditions.agda` | module `AdditionGrades`: `additions-add` (with `split-point`), `totals-add` | ungraded
+| E-13 | The addition grade `fin 0` is the zero-addition case: each grade is `fin 0` everywhere exactly when the matching defect of E-6 is absent (whole: `Covered` of the composite; stage one: `CoveredUpTo`; stage two: `Covered`). E-6 follows again from E-12. | PROVEN | `GradedAdditions.agda` | module `AdditionGrades`: `keep₁→`, `→keep₁`, `keep₂→`, `→keep₂`, `keep→`, `→keep`, `keep-join`, `keep-split`, `graded-covered-join`, `graded-covered-split` | ungraded
+| E-14 | Deficiency: for finite types, the whole pipeline's &#124;S&#124; − &#124;image&#124; is stage one's plus stage two's read on the image of stage one; &#124;S&#124; = image + deficiency and &#124;U&#124; = image + additions. One stage-level theorem on the same counts, not a second grade. | PROVEN | `GradedAdditions.agda` | `image-bound`; module `Deficiency`: `image₁≤size`, `image≤image₁`, `deficiency-add`, `size-source`, `size-target` | ungraded
+| E-15 | Computed instances: the E-4 pipeline has no cut-relative addition and no deficiency; a pipeline in which both stages add; the non-uniform pipeline of E-10 has deficiencies 1, 1 and 2. Reading stage one on all of its target (whole-type) breaks the sum; the general whole-type claim is refuted. | PROVEN | `GradedAdditions.agda` | `CancellingAdditions.all-keep`, `CancellingAdditions.no-deficiency`, `CancellingAdditions.whole-type-charges`, `CancellingAdditions.whole-type-misses`, `BothAdd.profile-u` to `profile-w`, `BothAdd.totals`, `NonUniformDeficiency.counts`, `NonUniformDeficiency.deficiencies`, `whole-type-additions-false` | ungraded
 |===
 
 `Faithful` in `Crossing.agda` means a structural bijection only. C-1 shows
@@ -126,8 +139,10 @@ E-8 to E-11 grade collapses only (the loss direction). The grades are
 counts, so a grade is always `fin n`: keep is `fin 0`, residue is `fin n`
 with n at least 1. Forget (`inf`) is never produced, because a crossing is
 a total function on a finite source; by owner ruling of 2026-12-04 it stays
-in the reading, noted as unreached. Additions (E-6, coverage) are not
-graded. In E-11, `kcut-loss` is upstream's theorem and proves that the
+in the reading, noted as unreached. E-12 to E-15 grade additions (E-6,
+coverage) on the same cut-relative reading, per target element, each
+grade `fin 0` or `fin 1`; `forget` is not reached there either, and
+`kcut-loss` is not instantiated for that direction. In E-11, `kcut-loss` is upstream's theorem and proves that the
 accounts agree for whatever grades are written on the interactions; E-8
 proves that the grades written are the counts. The three-standpoint
 encoding is one choice (owner ruling, 2026-12-04).
@@ -137,7 +152,9 @@ encoding is one choice (owner ruling, 2026-12-04).
 Each module states a false converse. `scripts/check-agda.sh` passes only if
 Agda refuses the module at its `invalid` declaration with a checked error
 (`when checking that …`), and not for a scope, parse or unsolved-metavariable
-reason. The same run covers all seven (receipt above).
+reason. The same run covers the first seven (receipt above); the eighth,
+`WholeTypeAdditionsAdd`, waits for the check on the head of the stacked
+pull request of rung F2b.
 
 Token `TESTED` (§5): these are refusal controls, not theorems. They show
 that the checker rejects the stated claim; they prove nothing about an
@@ -154,19 +171,21 @@ artefact, and they are not counted as witnesses or graded (§8.5.4).
 | `tests/reject/ReachIsWholeType.agda` | TESTED | No collapse of stage two on the image of stage one implies stage two has no collapse. | E-7
 | `tests/reject/CoveredUpToIsCovered.agda` | TESTED | Stage one covered up to what stage two tells apart implies stage one is covered. | E-7
 | `tests/reject/WholeTypeStagesAdd.agda` | TESTED | The whole count is stage one's count plus stage two's whole-type count (refused at the fibre-count example, element `c`: `fin 2` against `fin 0 +g fin 1`). | E-10
+| `tests/reject/WholeTypeAdditionsAdd.agda` | TESTED | The whole addition count is stage one's whole-type addition count plus stage two's (refused at the E-4 pipeline: `fin 0` against `fin 1 +g fin 0`). | E-15
 |===
 
 == Open rungs
 
 Stated in `PROOF-LADDERS.adoc`, not proved. Token `OPEN` (§5). Open rung 1
 is narrowed: its loss direction, for the cut-relative count, is now rungs
-E-8 to E-11, and what remains of statement 2 stays here.
+E-8 to E-11, its additions direction is E-12 to E-15, and what remains of
+statement 2 stays here.
 
 [cols="1,5,1", options="header"]
 |===
 | # | Statement | Token
 
-| 1 | Pre-registered statement 2, the remainder: graded additions (the coverage direction of E-6), global types with choices, and the `forget` grade, which counts never reach. | OPEN
+| 1 | Pre-registered statement 2, the remainder: global types with choices, and the `forget` grade, which counts never reach. | OPEN
 | 2 | Ladders A to E up to a source-side equivalence (setoids), so that paraphrase is not counted as a collapse. | OPEN
 | 3 | Omission and split for partial and many-valued translators: no theorem yet connects the definitions in `Interface.agda` to standpoints. | OPEN
 | 4 | Pre-registered statements 3 and 4 in the sibling families' own types (`Warrant`, `Dependent`). | OPEN
@@ -182,7 +201,7 @@ F-4 claims delivered at the time of registration are rungs A-1 to A-4.
 | # | Statement | Token | State
 
 | 1 | Additions need the target standpoint. | PROVEN | Rungs A-5 and A-6. The stated falsifier ("an addition visible from the source standpoint") cannot occur under the definition used, so A-6 carries the content.
-| 2 | Stage accounting is K-CUT-LOSS. | OPEN | Kept OPEN by owner ruling of 2026-12-05, with this progress noted. The loss direction is proven for the cut-relative count, rungs E-8 to E-11: E-11 proves the statement's equation as an instance of `kcut-loss` with R = `Loss`, and E-8 that the stage grades are the cut-relative counts and add to the whole. The stage grade is the owner's ruling of 2026-12-04: per source element, the number of new elements the stage merges with it, read after the earlier stage. Under that grade no per-stage audit disagrees with the global accounting. The falsifier IS met by the whole-type reading of a stage (E-10, `whole-type-sum-false`; E-4 is the instance), so the statement holds only with the stage read relative to the cut. Not covered: graded additions (coverage), `forget` (never produced for total crossings on finite sources), sources without decidable equality, and global types with choices; these are open rung 1.
+| 2 | Stage accounting is K-CUT-LOSS. | OPEN | Kept OPEN by owner ruling of 2026-12-05, with this progress noted. The loss direction is proven for the cut-relative count, rungs E-8 to E-11: E-11 proves the statement's equation as an instance of `kcut-loss` with R = `Loss`, and E-8 that the stage grades are the cut-relative counts and add to the whole. The stage grade is the owner's ruling of 2026-12-04: per source element, the number of new elements the stage merges with it, read after the earlier stage. Under that grade no per-stage audit disagrees with the global accounting. The falsifier IS met by the whole-type reading of a stage (E-10, `whole-type-sum-false`; E-4 is the instance), so the statement holds only with the stage read relative to the cut. The additions direction is rungs E-12 to E-14 (rung F2b), on the same reading and per target element; read on all of its target, stage one meets the falsifier there too (E-15, `whole-type-additions-false`). Not covered: `forget` (never produced for total crossings on finite types), types without decidable equality, and global types with choices; these are open rung 1. `kcut-loss` is instantiated for the loss direction only.
 | 3 | Verdicts are warrants, not knowledge. | OPEN | The `Warrant` type is not used. C-1 and C-3 supply its mathematics only. The falsifier was reworded by owner ruling of 2026-11-27 to "collapses or adds"; the original wording, "admits an unfaithful crossing", is met by C-1 if "unfaithful" means "means something else".
 | 4 | Provenance by dependence. | OPEN | Not attempted.
 | 5 | Multiple provers. | PROVEN for the partition claim, OPEN for independence | A-7 proves that provers that each pass the round trip agree on the partition, and that this agreement follows from the round trip alone. Independence of the provers is not formalised.

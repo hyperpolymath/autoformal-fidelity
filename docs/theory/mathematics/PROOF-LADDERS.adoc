@@ -102,7 +102,7 @@ soundness goes through the shared `M`. D-2 and D-3 are the formal case
 for solving at the interface and against a one-directional pipeline.
 They say nothing on how to search; no algorithm is given or claimed.
 
-== Ladder E: stages (`Pipeline.agda`, `Cut.agda`, `Graded.agda`, `GradedExamples.agda`, `KCutLink.agda`)
+== Ladder E: stages (`Pipeline.agda`, `Cut.agda`, `Graded.agda`, `GradedExamples.agda`, `KCutLink.agda`, `GradedAdditions.agda`)
 
 [cols="1,5,2,3",options="header"]
 |===
@@ -118,6 +118,10 @@ They say nothing on how to search; no algorithm is given or claimed.
 | E-9 | A grade is `fin 0` everywhere exactly when the matching E-5 defect is absent; E-5 follows again from E-8. | PROVEN `keep₁→`, `→keep₁`, `keep₂→`, `→keep₂`, `keep→`, `→keep`, `keep-join`, `keep-split`, `graded-no-collapse-join`, `graded-no-collapse-split` | A collapse at a stage whose grade is `fin 0` everywhere.
 | E-10 | Computed instances: the fibre-count example, an injective pipeline, the E-4 pipeline and a non-uniform pipeline satisfy E-8. The whole-type grade of stage two does not add, and the general whole-type sum claim is false. | PROVEN `Ladder.adds`, `Injective.all-keep`, `Cancelling.all-keep`, `NonUniform.profile-a` to `profile-d`, `whole-type-sum-false`; whole-type sum REFUSED `WholeTypeStagesAdd` | Any of the computed grades evaluating otherwise.
 | E-11 | Statement 2 as an instance of `kcut-loss` (choreographic-types) with R = `Loss`: over the chain source → intermediate → target carrying the E-8 grades, the global accounting at every cut restricted to a standpoint equals its local reading up to the projected cut; the whole count is the intermediate standpoint's local reading. | PROVEN `statement-2`, `whole-is-local`, `stage-one-is-local`, `global-is-whole`, `source-reads-stage-one`, `target-reads-stage-two` | A standpoint and cut where the restricted global account and the local reading differ.
+| E-12 | Graded stage accounting, additions direction (rung F2b): for finite source, intermediate and target types, at every target element, addition of the whole = cut-relative addition of stage one `+g` addition of stage two, in `Loss`; so also for the totals over the target. | PROVEN `additions-add`, `totals-add` | A target element whose whole addition differs from the sum of its stage additions.
+| E-13 | An addition grade is `fin 0` everywhere exactly when the matching E-6 defect is absent (whole: not `Covered`; stage one: not `CoveredUpTo`; stage two: not `Covered`); E-6 follows again from E-12. | PROVEN `keep₁→`, `→keep₁`, `keep₂→`, `→keep₂`, `keep→`, `→keep`, `keep-join`, `keep-split`, `graded-covered-join`, `graded-covered-split` | An element some stage adds while its addition grade is `fin 0` everywhere.
+| E-14 | Deficiency, &#124;S&#124; − &#124;image&#124;, adds over the stages, stage two read on the image of stage one; the image is counted from both sides, &#124;S&#124; = image + deficiency and &#124;U&#124; = image + additions. | PROVEN `image-bound`, `deficiency-add`, `size-source`, `size-target` | A pipeline whose whole deficiency differs from the sum of its stage deficiencies.
+| E-15 | Computed instances: the E-4 pipeline has no cut-relative addition and no deficiency; a pipeline where both stages add; deficiencies 1, 1 and 2 on the non-uniform pipeline. The whole-type addition count of stage one does not add, and the general whole-type claim is false. | PROVEN `CancellingAdditions.all-keep`, `CancellingAdditions.no-deficiency`, `BothAdd.profile-u` to `profile-w`, `BothAdd.totals`, `NonUniformDeficiency.counts`, `NonUniformDeficiency.deficiencies`, `whole-type-additions-false`; whole-type sum REFUSED `WholeTypeAdditionsAdd` | Any of the computed grades evaluating otherwise.
 |===
 
 E-5 to E-7 are the zero-loss case of pre-registered statement 2: a stage
@@ -153,7 +157,21 @@ against `fin 2`.
 In E-11, `kcut-loss` is choreographic-types' theorem, imported at a pinned
 commit and re-checked here. It proves that the accounts agree for any
 grades written on the interactions; E-8 proves that the grades written
-are the counts. Graded additions (the direction of E-6) are not attempted.
+are the counts.
+
+E-12 to E-15 are the additions direction (rung F2b), on the same counts.
+A loss is charged to a source element and an addition to a target
+element, so the addition grades are per target element and each is
+`fin 0` or `fin 1`. The whole adds `u` when nothing in the source
+reaches it. Stage two adds `u` when nothing in its own source reaches it:
+the last stage is read on all of its source, as E-6 reads it. Stage one
+adds `u`, read up to stage two, when stage two reaches `u` but from
+nothing stage one reaches: this is `CoveredUpTo` failing at `u`. Read
+on all of its target instead, stage one is charged for the phantom of
+E-4 and the sum fails (E-15). Deficiency (E-14) is the same image
+counted from the source side; it is one stage-level theorem, not a
+second grade for statement 2. `kcut-loss` is not instantiated for the
+additions direction: E-12 is the stage equation only.
 
 == Against the pre-registration (`docs/pre-registration.adoc`)
 
@@ -161,7 +179,7 @@ are the counts. Graded additions (the direction of E-6) are not attempted.
 |===
 | Statement | Position after this work
 | 1. Additions need the target standpoint | Proven as A-5 and A-6. The falsifier cannot occur under the definition used, so A-6 (factoring) carries the content.
-| 2. Stage accounting is K-CUT-LOSS | OPEN, by owner ruling of 2026-12-05, with this progress noted. The loss direction is proven for the cut-relative count: E-11 gives the statement's equation as an instance of `kcut-loss` with R = `Loss`, and E-8 shows the stage grades are the counts and add to the whole. E-5 to E-7 are its zero-loss case. The falsifier is met by the whole-type reading of a stage (E-10; E-4 is the instance), so the statement holds only with each stage read relative to the cut. Graded additions are not attempted, and `forget` is not reached: these remain as open rung 1.
+| 2. Stage accounting is K-CUT-LOSS | OPEN, by owner ruling of 2026-12-05, with this progress noted. The loss direction is proven for the cut-relative count: E-11 gives the statement's equation as an instance of `kcut-loss` with R = `Loss`, and E-8 shows the stage grades are the counts and add to the whole. E-5 to E-7 are its zero-loss case. The falsifier is met by the whole-type reading of a stage (E-10; E-4 is the instance), so the statement holds only with each stage read relative to the cut. The additions direction is E-12 to E-14 (rung F2b), on the same reading, and the whole-type reading of stage one meets the falsifier there too (E-15). `forget` is not reached and choices are not treated: these remain as open rung 1.
 | 3. Verdicts are warrants | The `Warrant` type is not used yet. C-1 and C-3 are its mathematics. *The falsifier as worded is met by C-1* if "unfaithful" means "means something else": round trip and coverage both admit the swap. It is not met if "unfaithful" means "collapses or adds". By owner ruling of 2026-11-27 the falsifier now reads "collapses or adds"; the original wording is kept in a dated note there.
 | 4. Provenance by dependence | Not attempted.
 | 5. Multiple provers | A-7 proves the partition claim and shows agreement follows from the round trip. Independence is not formalised.
@@ -170,11 +188,10 @@ are the counts. Graded additions (the direction of E-6) are not attempted.
 == Open rungs, in the order the doctrine gives (holes first)
 
 . Statement 2, the remainder. Its loss direction, for the cut-relative
-  count, is E-8 to E-11 (see ladder E); the statement stays OPEN by owner
-  ruling of 2026-12-05. What remains: graded additions (the coverage
-  direction of E-6, read relative to the cut as `CoveredUpTo` reads it),
-  global types with choices, and the `forget` grade, which a count never
-  reaches.
+  count, is E-8 to E-11, and its additions direction is E-12 to E-15
+  (see ladder E); the statement stays OPEN by owner ruling of 2026-12-05.
+  What remains: global types with choices, and the `forget` grade, which
+  a count never reaches.
 . Ladders A to E up to a source-side equivalence (setoids), so that
   paraphrase is not counted as a collapse.
 . Omission and split for partial and many-valued translators: B gives
